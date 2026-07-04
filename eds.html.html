@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EduGrid Sentinel Master OS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+margin:0;
+font-family:Inter,system-ui;
+background:radial-gradient(circle at top,#0b1220,#05070f);
+color:white;
+overflow:hidden;
+}
+
+/* LAYOUT */
+.container{
+display:grid;
+grid-template-columns:1.2fr 1.6fr 1.2fr;
+height:100vh;
+gap:10px;
+padding:10px;
+}
+
+/* GLASS PANEL */
+.panel{
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(30px);
+border:1px solid rgba(255,255,255,0.08);
+border-radius:18px;
+padding:10px;
+overflow-y:auto;
+}
+
+/* DEVICE */
+.device{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:7px;
+margin:6px 0;
+background:rgba(255,255,255,0.08);
+border-radius:12px;
+font-size:12px;
+transition:0.2s;
+}
+
+.off{opacity:0.35;filter:grayscale(1);}
+
+button{
+border:none;
+padding:5px 8px;
+border-radius:8px;
+background:#7dd3fc;
+cursor:pointer;
+}
+
+/* CENTER */
+.big{
+font-size:28px;
+color:#34d399;
+}
+
+.bar{
+height:12px;
+background:rgba(255,255,255,0.1);
+border-radius:10px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+width:40%;
+background:linear-gradient(90deg,#7dd3fc,#34d399);
+transition:0.3s;
+}
+
+/* HEAD */
+h3{
+position:sticky;
+top:0;
+background:rgba(0,0,0,0.4);
+padding:6px;
+backdrop-filter:blur(20px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LEFT -->
+<div class="panel">
+<h3>🏠 SMART ZONES</h3>
+<div id="home"></div>
+</div>
+
+<!-- CENTER -->
+<div class="panel">
+<h3>⚡ MASTER GRID CORE</h3>
+
+<div class="big" id="bill">₹0</div>
+<div class="bar"><div class="fill" id="bar"></div></div>
+
+<p id="power">0 W</p>
+<p id="kwh">0 kWh</p>
+<p id="eff">Efficiency 100%</p>
+<p id="heat">Heat: Normal</p>
+<p id="ai">AI: Stable Grid</p>
+</div>
+
+<!-- RIGHT -->
+<div class="panel">
+<h3>🏫 SCHOOL + INDUSTRY</h3>
+<div id="school"></div>
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   MASTER DEVICE SYSTEM
+========================= */
+
+let home=[
+{name:"AC Living",w:1500,on:true},
+{name:"Fan Bedroom",w:60,on:true},
+{name:"Light System",w:25,on:true},
+{name:"TV",w:120,on:true},
+{name:"Fridge",w:300,on:true},
+{name:"Kitchen Oven",w:900,on:false},
+{name:"Washing Machine",w:600,on:false},
+{name:"Router",w:10,on:true},
+{name:"Heater",w:900,on:false},
+{name:"Water Pump",w:750,on:false},
+{name:"Microwave",w:700,on:false},
+{name:"Smart Speaker",w:20,on:true}
+];
+
+let school=[
+{name:"Class AC Grid",w:2000,on:true},
+{name:"Computer Lab",w:1500,on:true},
+{name:"Server Cluster",w:3000,on:true},
+{name:"Projector Hall",w:400,on:true},
+{name:"Library System",w:300,on:true},
+{name:"Science Lab",w:900,on:false},
+{name:"WiFi Network",w:200,on:true},
+{name:"CCTV Grid",w:150,on:true},
+{name:"Charging Hub",w:600,on:true},
+{name:"Exam Hall AC",w:2200,on:true},
+{name:"Workshop Machines",w:1800,on:false}
+];
+
+let kwh=0;
+let hour=0;
+
+/* =========================
+   RENDER ENGINE
+========================= */
+
+function render(list,id,type){
+let box=document.getElementById(id);
+box.innerHTML="";
+
+list.forEach((d,i)=>{
+let div=document.createElement("div");
+div.className="device "+(d.on?"":"off");
+
+div.innerHTML=`
+<div>
+<b>${d.name}</b><br>
+<small>${d.on?d.w+"W":"OFF"}</small>
+</div>
+<button onclick="${type}(${i})">${d.on?"OFF":"ON"}</button>
+`;
+
+box.appendChild(div);
+});
+}
+
+function homeToggle(i){home[i].on=!home[i].on;render(home,"home","homeToggle")}
+function schoolToggle(i){school[i].on=!school[i].on;render(school,"school","schoolToggle")}
+
+/* =========================
+   MASTER SIMULATION ENGINE
+========================= */
+
+function update(){
+
+let load=0;
+
+/* HOME DYNAMIC LOAD */
+home.forEach(d=>{
+if(d.on){
+load += d.w + (Math.random()*30-15);
+}
+});
+
+/* SCHOOL HEAVY LOAD */
+school.forEach(d=>{
+if(d.on){
+load += d.w + (Math.random()*80-40);
+}
+});
+
+/* GLOBAL GRID NOISE (REALISM) */
+load += Math.random()*800;
+
+/* ENERGY */
+kwh += load/1000 * 0.01;
+
+/* BILL */
+let rate = (hour%24>=18)?10:6;
+let bill = kwh * rate;
+
+/* SYSTEM METRICS */
+let eff = Math.max(25,100 - load/90);
+let heat = load/70;
+
+/* UI */
+document.getElementById("bill").innerText="₹"+bill.toFixed(2);
+document.getElementById("power").innerText=Math.round(load)+" W";
+document.getElementById("kwh").innerText=kwh.toFixed(2)+" kWh";
+document.getElementById("eff").innerText="Efficiency: "+eff.toFixed(0)+"%";
+
+/* HEAT */
+document.getElementById("heat").innerText =
+heat>90?"Heat: CRITICAL 🔥":"Heat: Normal";
+
+/* AI ENGINE */
+if(load>8000){
+document.getElementById("ai").innerText="⚠ GRID OVERLOAD — Shut down school servers + AC clusters";
+}
+else if(load>5000){
+document.getElementById("ai").innerText="High load detected — optimize AC usage immediately";
+}
+else if(load>3000){
+document.getElementById("ai").innerText="Moderate load — savings possible";
+}
+else{
+document.getElementById("ai").innerText="System stable ✔ optimized";
+}
+
+/* BAR */
+document.getElementById("bar").style.width =
+Math.min(load/9000*100,100)+"%";
+
+hour++;
+}
+
+/* INIT */
+render(home,"home","homeToggle");
+render(school,"school","schoolToggle");
+
+setInterval(update,700);
+
+</script>
+
+</body>
+</html>
